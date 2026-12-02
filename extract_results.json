@@ -1,0 +1,33 @@
+{
+ "notes": 4966,
+ "medication_dictionary_size": 255,
+ "rxnorm_validated": 250,
+ "problem_dictionary_size": 150,
+ "medication_mentions": 8427,
+ "problem_mentions_affirmed": 34603,
+ "problem_mentions_negated": 10040,
+ "negated_share_pct": 22.5,
+ "top_medication": {
+  "medication": "lidocaine",
+  "mentions": 671
+ },
+ "top_problem": {
+  "problem": "pain",
+  "mentions": 4227
+ },
+ "weak_label_eval": {
+  "notes_with_keywords": 3817,
+  "note_level_keyword_hit_pct": 63.3,
+  "keyword_term_recall_pct": 49.9,
+  "extracted_mention_keyword_support_pct": 30.7,
+  "caveat": "keywords/sample_name are weak labels (indexing terms, not span annotations); these are agreement proxies, not gold-standard precision/recall"
+ },
+ "negation_examples": [
+  "ter sprays but no prescription nasal sprays.  She does have asthma but doest not require daily m",
+  "other with stroke, and a grandmother with diabetes.  Denies obesity and hypertension in other fam",
+  "st two weeks.,FAMILY HISTORY: , Obesity, heart disease, and diabetes.  Family history is negative ",
+  "f 51%.,4.  Normal LV diastolic function.,5.  No pericardial effusion.,6.  Normal morphology of aor",
+  " trace pulmonary insufficiency.,9.  There is no pericardial effusion or intracardiac mass seen.,10",
+  "ass the scope easily through the anastomosis.  There was no bleeding seen through the scope.  We c"
+ ]
+}

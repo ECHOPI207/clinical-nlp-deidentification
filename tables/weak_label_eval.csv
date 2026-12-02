@@ -1,0 +1,2 @@
+notes_with_keywords,note_level_keyword_hit_pct,keyword_term_recall_pct,extracted_mention_keyword_support_pct,caveat
+3817,63.3,49.9,30.7,"keywords/sample_name are weak labels (indexing terms, not span annotations); these are agreement proxies, not gold-standard precision/recall"

@@ -1,0 +1,17 @@
+{
+ "dataset": "MTSamples medical transcriptions (mtsamples.com samples, Kaggle tboyle10/medicaltranscriptions)",
+ "license": "CC0 (public domain, per Kaggle listing)",
+ "downloaded_from": "https://www.kaggle.com/api/v1/datasets/download/tboyle10/medicaltranscriptions",
+ "download_method": "Kaggle API zip member mtsamples.csv",
+ "downloaded_at_utc": "20261202T082227Z",
+ "rows": 4999,
+ "columns": [
+  "Unnamed: 0",
+  "description",
+  "medical_specialty",
+  "sample_name",
+  "transcription",
+  "keywords"
+ ],
+ "bytes": 17007236
+}

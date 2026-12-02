@@ -1,0 +1,125 @@
+{
+ "dataset": "MTSamples medical transcriptions (CC0)",
+ "notes_analyzed": 4966,
+ "deid": {
+  "injected_phi": 46667,
+  "overall": {
+   "category": "OVERALL",
+   "gold": 46667,
+   "predicted": 51374,
+   "tp": 44932,
+   "precision": 0.875,
+   "recall": 0.963,
+   "f1": 0.917
+  },
+  "per_category": {
+   "AGE90": {
+    "gold": 4966,
+    "predicted": 5008,
+    "tp": 4966,
+    "precision": 0.992,
+    "recall": 1.0,
+    "f1": 0.996
+   },
+   "DATE": {
+    "gold": 9932,
+    "predicted": 11135,
+    "tp": 9932,
+    "precision": 0.892,
+    "recall": 1.0,
+    "f1": 0.943
+   },
+   "EMAIL": {
+    "gold": 1973,
+    "predicted": 1973,
+    "tp": 1973,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "ID": {
+    "gold": 4966,
+    "predicted": 4966,
+    "tp": 4966,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "LOCATION": {
+    "gold": 14898,
+    "predicted": 13183,
+    "tp": 13163,
+    "precision": 0.998,
+    "recall": 0.884,
+    "f1": 0.938
+   },
+   "NAME": {
+    "gold": 4966,
+    "predicted": 10141,
+    "tp": 4966,
+    "precision": 0.49,
+    "recall": 1.0,
+    "f1": 0.657
+   },
+   "PHONE": {
+    "gold": 4966,
+    "predicted": 4968,
+    "tp": 4966,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "original_fp_per_100_notes": 29.8
+ },
+ "extraction": {
+  "notes": 4966,
+  "medication_dictionary_size": 255,
+  "rxnorm_validated": 250,
+  "problem_dictionary_size": 150,
+  "medication_mentions": 8427,
+  "problem_mentions_affirmed": 34603,
+  "problem_mentions_negated": 10040,
+  "negated_share_pct": 22.5,
+  "top_medication": {
+   "medication": "lidocaine",
+   "mentions": 671
+  },
+  "top_problem": {
+   "problem": "pain",
+   "mentions": 4227
+  },
+  "weak_label_eval": {
+   "notes_with_keywords": 3817,
+   "note_level_keyword_hit_pct": 63.3,
+   "keyword_term_recall_pct": 49.9,
+   "extracted_mention_keyword_support_pct": 30.7,
+   "caveat": "keywords/sample_name are weak labels (indexing terms, not span annotations); these are agreement proxies, not gold-standard precision/recall"
+  },
+  "negation_examples": [
+   "ter sprays but no prescription nasal sprays.  She does have asthma but doest not require daily m",
+   "other with stroke, and a grandmother with diabetes.  Denies obesity and hypertension in other fam",
+   "st two weeks.,FAMILY HISTORY: , Obesity, heart disease, and diabetes.  Family history is negative ",
+   "f 51%.,4.  Normal LV diastolic function.,5.  No pericardial effusion.,6.  Normal morphology of aor",
+   " trace pulmonary insufficiency.,9.  There is no pericardial effusion or intracardiac mass seen.,10",
+   "ass the scope easily through the anastomosis.  There was no bleeding seen through the scope.  We c"
+  ]
+ },
+ "source": {
+  "dataset": "MTSamples medical transcriptions (mtsamples.com samples, Kaggle tboyle10/medicaltranscriptions)",
+  "license": "CC0 (public domain, per Kaggle listing)",
+  "downloaded_from": "https://www.kaggle.com/api/v1/datasets/download/tboyle10/medicaltranscriptions",
+  "download_method": "Kaggle API zip member mtsamples.csv",
+  "downloaded_at_utc": "20261202T082227Z",
+  "rows": 4999,
+  "columns": [
+   "Unnamed: 0",
+   "description",
+   "medical_specialty",
+   "sample_name",
+   "transcription",
+   "keywords"
+  ],
+  "bytes": 17007236
+ }
+}
