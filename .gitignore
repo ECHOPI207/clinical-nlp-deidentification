@@ -4,3 +4,8 @@ __pycache__/
 .venv/
 *.sqlite-journal
 .DS_Store
+
+data/raw/
+data/processed/encounters_clean.csv
+*.csv.gz
+data/raw/mtsamples.csv
