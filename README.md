@@ -1,5 +1,7 @@
 # Clinical NLP: De-identification & Extraction
 
+[![CI](https://github.com/ECHOPI207/clinical-nlp-deidentification/actions/workflows/ci.yml/badge.svg)](https://github.com/ECHOPI207/clinical-nlp-deidentification/actions/workflows/ci.yml)
+
 De-identification at F1 0.917 on 4,966 real clinical notes — with the weak category named, not averaged away.
 
 ## What it does
