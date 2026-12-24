@@ -186,7 +186,10 @@ def test_13_name_recall_complete_on_injected_set():
     m = pat.search("history of high blood pressure and dm")
     s = json.loads((HERE / "summary.json").read_text())
     scores = pd.read_csv(HERE / "tables/deid_scores.csv").set_index("category")
-    assert scores.loc["NAME", "recall"] == 1.0, "name recall complete on injected set"
+    # Near-complete by construction, not by quality: the detector matches on the
+    # same name lists the injector draws from. It is not 1.0 any more because the
+    # titled surname is now in the gold too, and a few of those are missed.
+    assert scores.loc["NAME", "recall"] > 0.99, "name recall near complete on the injected set"
 
 def test_14_note_level_json_structure_complete():
     fixture = ("PATIENT: John Smith | DOB: 03/14/1962 | MRN: 8841207 | "
@@ -207,3 +210,60 @@ def test_14_note_level_json_structure_complete():
     with gzip.open(HERE / "note_level.jsonl.gz", "rt") as fh:
             first = json.loads(fh.readline())
     assert {"medications", "problems_affirmed", "problems_negated"} <= set(first), "note-level JSON structure complete"
+
+
+# --- how the de-identification score is built ----------------------------
+# The score is high because the detector is matched to the injector. These
+# tests keep that visible: the first two check the construction itself, the
+# rest check that the write-ups still say so.
+
+def test_15_titled_surname_is_labelled_in_the_gold():
+    import random
+    import deid
+    rng = random.Random(deid.SEED)
+    note = "The patient returns for follow-up. No acute distress. Discharged home."
+    for _ in range(40):
+        injected, gold = deid.inject(note, rng)
+        names = [injected[s:e] for s, e, c in gold if c == "NAME"]
+        assert len(names) == 2, (
+            "each note carries two gold names: the header's full name and the "
+            "titled surname. Leaving the second out scored correct redactions "
+            "as false positives and put NAME precision at 0.49")
+        for title in ("Mr.", "Mrs.", "Ms."):
+            if title in injected:
+                after = injected.split(title + " ", 1)[1].split()[0]
+                assert after in names, f"{title} {after} is in the gold"
+                break
+
+
+def test_16_detector_name_lists_are_the_injected_ones():
+    import deid
+    assert deid.FIRST_SET == set(deid.FIRST) and deid.LAST_SET == set(deid.LAST), (
+        "the detector matches on the lists the injector draws from, so NAME "
+        "recall is near 1.000 by construction; the write-ups must say so")
+    assert deid.GAZETTEER <= {city for city, _ in deid.CITIES}, (
+        "the gazetteer is a subset of the injected cities")
+
+
+def test_17_name_precision_is_no_longer_the_labelling_artefact():
+    scores = pd.read_csv(HERE / "tables" / "deid_scores.csv").set_index("category")
+    assert scores.loc["NAME", "precision"] > 0.9, (
+        "NAME precision was 0.49 only because the titled surname was not in the "
+        "gold; if it drops back, the injector has regressed")
+
+
+def test_18_open_world_detections_are_reported_by_category():
+    results = json.loads((HERE / "deid_results.json").read_text())
+    by_cat = results["original_detections_by_category"]
+    assert sum(by_cat.values()) == results["original_text_detections"]
+    assert {"DATE", "NAME"} <= set(by_cat), (
+        "the detector's behaviour on the notes as published is the only "
+        "open-world signal here and is reported per category")
+
+
+def test_19_the_write_ups_state_the_construction():
+    for name in ("README.md", "REPORT.md"):
+        text = (HERE / name).read_text().lower()
+        assert "inject" in text, f"{name} says the scored PHI is injected"
+        assert "real clinical notes" not in text or "injected" in text, (
+            f"{name} must not present the score as measured on real PHI")

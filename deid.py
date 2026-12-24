@@ -11,6 +11,7 @@ clinical-grade de-identification product.
 import json
 import random
 import re
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import pandas as pd
@@ -120,7 +121,12 @@ def inject(text, rng):
     title = rng.choice(["Mr.", "Mrs.", "Ms."])
     age90 = rng.randrange(90, 100)
     inline = []
-    inline.append((f"{title} {last} was seen on ", None))
+    # The surname after the title is PHI and is marked as such. It used to be
+    # injected unlabelled, so the detector found it, scored it a false positive,
+    # and NAME precision came out at 0.49 for doing the right thing.
+    inline.append((f"{title} ", None))
+    inline.append((last, "NAME"))
+    inline.append((" was seen on ", None))
     inline.append((visit, "DATE"))
     inline.append((". ", None))
     if rng.random() < 0.5:
@@ -258,6 +264,8 @@ def main():
     df = df[df["transcription"].notna()].reset_index(drop=True)
     all_gold, all_pred = [], []
     orig_detections = 0
+    orig_by_category = Counter()
+    orig_examples = defaultdict(list)
     sample = None
     for i, text in enumerate(df["transcription"].astype(str)):
         injected, gold = inject(text, rng)
@@ -265,7 +273,14 @@ def main():
         offset = i * 10_000_000  # keep spans unique across notes for global scoring
         all_gold += [(s + offset, e + offset, c) for s, e, c in gold]
         all_pred += [(s + offset, e + offset, c) for s, e, c in pred]
-        orig_detections += len(detect(text))
+        # The same detector on the note as published, with nothing injected.
+        # MTSamples is already de-identified, so this is the only open-world
+        # signal here: what the rules fire on in real clinical text.
+        for start, end, category in detect(text):
+            orig_detections += 1
+            orig_by_category[category] += 1
+            if len(orig_examples[category]) < 5:
+                orig_examples[category].append(text[start:end].replace("\n", " ").strip())
         if sample is None and i == 3:
             sample = (injected, redact(injected, pred))
     rows = score(all_gold, all_pred)
@@ -283,7 +298,9 @@ def main():
         "overall": overall,
         "per_category": rows,
         "original_text_detections": int(orig_detections),
-        "original_fp_per_100_notes": round(100 * orig_detections / len(df), 1),
+        "original_detections_per_100_notes": round(100 * orig_detections / len(df), 1),
+        "original_detections_by_category": dict(orig_by_category.most_common()),
+        "original_detection_examples": {k: v for k, v in orig_examples.items()},
     }
     (HERE / "deid_results.json").write_text(json.dumps(results, indent=1))
     before, after = sample
@@ -295,7 +312,9 @@ def main():
         "\n```\n\n## After (redacted)\n\n```\n" + after[:2500] + "\n```\n")
     print(scores.to_string(index=False))
     print(json.dumps({k: results[k] for k in
-                      ["notes", "injected_phi_total", "original_fp_per_100_notes"]}, indent=1))
+                      ["notes", "injected_phi_total",
+                       "original_detections_per_100_notes",
+                       "original_detections_by_category"]}, indent=1))
 
 
 if __name__ == "__main__":
