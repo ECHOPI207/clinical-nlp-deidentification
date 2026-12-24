@@ -2,15 +2,15 @@
  "dataset": "MTSamples medical transcriptions (CC0)",
  "notes_analyzed": 4966,
  "deid": {
-  "injected_phi": 46667,
+  "injected_phi": 51633,
   "overall": {
    "category": "OVERALL",
-   "gold": 46667,
+   "gold": 51633,
    "predicted": 51374,
-   "tp": 44932,
-   "precision": 0.875,
-   "recall": 0.963,
-   "f1": 0.917
+   "tp": 49881,
+   "precision": 0.971,
+   "recall": 0.966,
+   "f1": 0.968
   },
   "per_category": {
    "AGE90": {
@@ -54,12 +54,12 @@
     "f1": 0.938
    },
    "NAME": {
-    "gold": 4966,
+    "gold": 9932,
     "predicted": 10141,
-    "tp": 4966,
-    "precision": 0.49,
-    "recall": 1.0,
-    "f1": 0.657
+    "tp": 9915,
+    "precision": 0.978,
+    "recall": 0.998,
+    "f1": 0.988
    },
    "PHONE": {
     "gold": 4966,
@@ -70,7 +70,14 @@
     "f1": 1.0
    }
   },
-  "original_fp_per_100_notes": 29.8
+  "original_detections_per_100_notes": 29.8,
+  "original_detections_by_category": {
+   "DATE": 1203,
+   "NAME": 213,
+   "AGE90": 42,
+   "LOCATION": 20,
+   "PHONE": 2
+  }
  },
  "extraction": {
   "notes": 4966,

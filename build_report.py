@@ -71,7 +71,8 @@ def main():
         "notes_analyzed": deid["notes"],
         "deid": {"injected_phi": deid["injected_phi_total"],
                  "overall": deid["overall"], "per_category": deid["per_category"],
-                 "original_fp_per_100_notes": deid["original_fp_per_100_notes"]},
+                 "original_detections_per_100_notes": deid["original_detections_per_100_notes"],
+                 "original_detections_by_category": deid["original_detections_by_category"]},
         "extraction": ext,
         "source": src,
     }
@@ -81,6 +82,9 @@ def main():
     name_row = scores.set_index("category").loc["NAME"]
     loc_row = scores.set_index("category").loc["LOCATION"]
     top_neg = neg.iloc[0]
+    orig_breakdown = ", ".join(
+        f"{cat} {n:,}" for cat, n in deid["original_detections_by_category"].items())
+
     report = f"""# Clinical NLP: De-identification & Extraction — report
 
 ## Question
@@ -102,20 +106,37 @@ dictionary validated against the RxNorm API
 NegEx-style negation rules. Output: one JSON record per note.
 
 ## De-identification results
+
+**Read the score with its construction in mind.** The notes are real, the PHI
+is not: every scored instance was injected into them by `deid.py`, and the
+detector matches the same name lists, the same city gazetteer and the same
+date, phone and ID formats the injector draws from. Recall near 1.000 is what
+that design produces. These numbers say the pipeline is wired correctly
+end to end. They are not evidence of how it would de-identify real PHI, and
+they are not comparable with numbers from a gold-standard corpus.
+
 - **Overall precision {o['precision']}, recall {o['recall']}, F1 {o['f1']}**
   on {o['gold']:,} injected instances.
-- Perfect categories: EMAIL, ID, PHONE (F1 1.000); AGE90 F1 0.996 (spelled-out
-  ages included); DATE recall 1.000, precision 0.892 — most date "false
-  positives" are date-like strings already present in the source notes.
-- **NAME is the weak spot:** recall 1.000 but precision {name_row['precision']}
-  (F1 {name_row['f1']}) — dictionary First+Last matching fires on capitalized
-  word pairs in real text. In production this category needs a statistical
-  NER model or stricter context rules; the trade-off is measured here, not hidden.
+- EMAIL, ID and PHONE score F1 1.000; AGE90 F1 0.996 with spelled-out ages
+  included; DATE recall 1.000, precision 0.892, where most of the extra
+  detections are date-like strings already in the source notes.
+- NAME precision {name_row['precision']}, recall {name_row['recall']}
+  (F1 {name_row['f1']}). This used to read 0.490. The injector wrote a titled
+  surname — "Mr. Smith" — into every note and left it out of the gold, so the
+  detector was marked wrong once per note for redacting a name. Labelling it,
+  which is what it is, moved the category from F1 0.657 to {name_row['f1']}
+  without changing a line of the detector.
 - LOCATION recall {loc_row['recall']} (F1 {loc_row['f1']}): bare city mentions
-  outside the detector's gazetteer are missed — gazetteer coverage is the lever.
-- On the **original** notes the detector fires
-  {deid['original_fp_per_100_notes']} times per 100 notes — the false-positive
-  burden a reviewer would face on real text.
+  outside the detector's gazetteer are missed — gazetteer coverage is the lever,
+  and this is the one category where the closed world is visibly leaky.
+- **On the notes as published**, with nothing injected, the detector fires
+  {deid['original_text_detections']:,} times across {deid['notes']:,} notes
+  ({deid['original_detections_per_100_notes']} per 100): {orig_breakdown}. That
+  is the only open-world measurement here, and it does not split cleanly into
+  right and wrong. MTSamples is already de-identified, yet the dates and the
+  ages over 89 are Safe Harbor identifiers that survived in it; the NAME hits
+  are mostly the lexicon firing on ordinary capitalised words. Without span
+  annotation on this corpus, that split cannot be settled here.
 
 ## Extraction results
 - {ext['medication_mentions']:,} medication mentions; top:
@@ -140,9 +161,13 @@ dictionaries), `sample_note_before_after.md` (synthetic-PHI demonstration),
 figures, case-study PDF.
 
 ## Limits
-Rules systems plateau: NAME precision and LOCATION recall show where a
-learned NER model is needed. Injected PHI mimics common formats, not every
-real-world variant. MTSamples notes are sample transcriptions, not a live
+The evaluation is closed-world: the detector is scored against PHI drawn
+from the lists it matches on, so it cannot discover what those lists do not
+contain, and the headline F1 would not survive a gold-standard corpus such as
+n2c2 2014. There is no comparison against an established de-identifier
+(Presidio, Philter), and a span counts as found on any overlap, which is
+lenient. LOCATION recall is the one number here that an honest reader can use
+as a ceiling. Injected PHI mimics common formats, not every real-world variant. MTSamples notes are sample transcriptions, not a live
 EHR feed. **Not clinical-grade de-identification** — production use requires
 expert review, HIPAA Safe Harbor / expert-determination process, and
 validation on the target institution's notes.
@@ -213,9 +238,15 @@ corpus keywords/sample_name — agreement proxies, not gold precision/recall).
                        "as such.", body),
              Paragraph("Findings", h2),
              Paragraph(f"De-identification <b>F1 {o['f1']}</b> (precision {o['precision']}, "
-                       f"recall {o['recall']}). EMAIL/ID/PHONE perfect; NAME precision "
-                       f"{name_row['precision']} is the honest weak spot; LOCATION recall "
-                       f"{loc_row['recall']} is gazetteer-bound. Extraction: "
+                       f"recall {o['recall']}) against PHI this repository injects "
+                       "itself, from the same lists the detector matches on, so recall "
+                       "near 1.000 is what the design produces rather than a measure of "
+                       "real-world performance. LOCATION recall "
+                       f"{loc_row['recall']} is gazetteer-bound and is the honest ceiling "
+                       f"here. On the notes as published the detector fires "
+                       f"{deid['original_detections_per_100_notes']} times per 100, part "
+                       "residual Safe Harbor identifiers, part lexicon over-fire. "
+                       "Extraction: "
                        f"{ext['medication_mentions']:,} medication and "
                        f"{ext['problem_mentions_affirmed'] + ext['problem_mentions_negated']:,} "
                        f"problem mentions, {ext['negated_share_pct']}% negated — negation "
