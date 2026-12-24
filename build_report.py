@@ -45,7 +45,9 @@ def main():
     ax.set_xlim(0, 1.18); ax.set_xlabel("score")
     ax.set_title("De-identification precision / recall by PHI category", loc="left",
                  fontweight="bold")
-    ax.legend(frameon=False, loc="lower right")
+    # Below the axes: the F1 labels sit at x=1.01 on every row, so a legend in
+    # any corner lands on one of them.
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2)
     ax.spines[["top", "right"]].set_visible(False); save(fig, "deid_f1_by_category.png")
 
     for frame, col, name, title in [
